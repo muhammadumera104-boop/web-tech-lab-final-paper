@@ -39,7 +39,7 @@ backend/
 
 ## Run it on your computer
 
-You need Node.js 20 or newer and a free Supabase project.
+You need Node.js 22 or newer and a free Supabase project.
 
 **1. Database.** In Supabase open SQL Editor, paste `backend/database/schema.sql` and press Run.
 

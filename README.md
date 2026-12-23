@@ -2,6 +2,9 @@
 
 A full-stack CRUD web application where students add, view, edit, delete, search and filter their tasks, and mark them done with one click.
 
+**Live website:** https://web-lab-final-wine.vercel.app  
+**Live API:** https://student-task-tracker-api-production.up.railway.app/api/health
+
 | Part | Technology |
 |---|---|
 | Frontend | React, Vite, JavaScript, CSS |

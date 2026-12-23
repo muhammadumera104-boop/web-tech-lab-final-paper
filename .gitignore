@@ -5,6 +5,7 @@
 
 # generated files
 node_modules/
+venv/
 dist/
 *.log
 .vercel/

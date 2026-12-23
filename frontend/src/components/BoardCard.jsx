@@ -1,12 +1,13 @@
 import { Pencil } from 'lucide-react'
 import { dueLabel, isLate } from '../services/dates.js'
+import { subjectClass } from '../services/subjects.js'
 import TagList from './TagList.jsx'
 
 export default function BoardCard({ task, busy, columns, column, onEdit, onMove, onDragStart, onDragEnd }) {
   const late = isLate(task)
   return (
     <li
-      className={busy ? 'board-card board-card-busy' : 'board-card'}
+      className={`board-card ${busy ? 'board-card-busy' : ''} ${subjectClass(task.subject)}`}
       draggable={!busy}
       onDragStart={(event) => {
         event.dataTransfer.effectAllowed = 'move'
@@ -17,12 +18,15 @@ export default function BoardCard({ task, busy, columns, column, onEdit, onMove,
     >
       <div className="board-card-head">
         <h3>{task.title}</h3>
-        <button className="icon-button" onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`} title="Edit">
-          <Pencil size={16} />
-        </button>
+        {onEdit && (
+          <button className="icon-button" onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`} title="Edit">
+            <Pencil size={16} />
+          </button>
+        )}
       </div>
       <div className="task-meta">
         <span className={`priority priority-${task.priority.toLowerCase()}`}>{task.priority}</span>
+        <span className="subject">{task.subject}</span>
         <span className="due">{task.category}</span>
         {task.status === 'Pending' && <span className={late ? 'due due-late' : 'due'}>{dueLabel(task.dueDate)}</span>}
       </div>

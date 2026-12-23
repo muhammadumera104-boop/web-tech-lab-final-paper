@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { todayText } from '../services/dates.js'
-import { CATEGORIES } from '../services/options.js'
+import { CATEGORIES, TASK_SUBJECTS } from '../services/options.js'
 import Modal from './Modal.jsx'
 
 // "physics, lab" becomes ['physics', 'lab']
@@ -20,7 +20,7 @@ function validate(values) {
 }
 
 // Used for both adding and editing. When the task has an id, the form is pre-filled.
-export default function TaskForm({ task, onSave, onClose }) {
+export default function TaskForm({ task, chooseSubject, onSave, onClose }) {
   const editing = Boolean(task.id)
   const [values, setValues] = useState({
     title: task.title ?? '',
@@ -29,6 +29,7 @@ export default function TaskForm({ task, onSave, onClose }) {
     dueDate: task.dueDate ?? '',
     category: task.category ?? 'Other',
     tags: (task.tags ?? []).join(', '),
+    subject: task.subject ?? 'General', // the API ignores this for teachers
     status: task.status ?? 'Pending',
   })
   const [errors, setErrors] = useState({})
@@ -86,6 +87,16 @@ export default function TaskForm({ task, onSave, onClose }) {
           <textarea rows="3" {...field('description')} />
           {message('description')}
         </div>
+
+        {chooseSubject && (
+          <div className="field">
+            <label htmlFor="subject">Subject</label>
+            <select {...field('subject')}>
+              {TASK_SUBJECTS.map((name) => <option key={name}>{name}</option>)}
+            </select>
+            {message('subject')}
+          </div>
+        )}
 
         <div className="field-row">
           <div className="field">

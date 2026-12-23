@@ -1,13 +1,29 @@
 import { dayNumber, fullDate, weekDay } from '../services/dates.js'
+import library from '../assets/photos/library.webp'
+import { subjectPhoto } from '../services/subjects.js'
 import { CATEGORIES } from '../services/options.js'
 import { attention, countBy, dueInNextDays } from '../services/stats.js'
+import Banner from './Banner.jsx'
 import BarChart from './BarChart.jsx'
 import GroupProgress from './GroupProgress.jsx'
 import StatisticsCards from './StatisticsCards.jsx'
+import SubjectCards from './SubjectCards.jsx'
 import TaskList from './TaskList.jsx'
 
-// Totals, the five pending tasks that are due first, and an overview beside them.
-export default function Dashboard({ tasks, onAdd, ...listProps }) {
+function greeting() {
+  const hour = new Date().getHours()
+  if (hour < 12) return 'Good morning'
+  return hour < 17 ? 'Good afternoon' : 'Good evening'
+}
+
+function summary({ late, today }) {
+  if (late > 0) return `${late} ${late === 1 ? 'task is' : 'tasks are'} late and ${today} due today.`
+  if (today > 0) return `${today} ${today === 1 ? 'task is' : 'tasks are'} due today.`
+  return 'Nothing is late or due today.'
+}
+
+// Greeting, totals, the five pending tasks that are due first, and an overview beside them.
+export default function Dashboard({ user, tasks, onAdd, ...listProps }) {
   const nextTasks = tasks.filter((task) => task.status === 'Pending').slice(0, 5)
   const ready = !listProps.loading && !listProps.loadError
   const showOverview = ready && tasks.length > 0
@@ -15,6 +31,11 @@ export default function Dashboard({ tasks, onAdd, ...listProps }) {
 
   return (
     <>
+      <Banner
+        photo={user.subject ? subjectPhoto(user.subject) : library}
+        title={`${greeting()}, ${user.name}`}
+        text={ready ? summary(now) : 'Getting your tasks.'}
+      />
       {ready && <StatisticsCards tasks={tasks} />}
       <div className={showOverview ? 'dashboard-grid' : undefined}>
         <section>
@@ -26,9 +47,9 @@ export default function Dashboard({ tasks, onAdd, ...listProps }) {
             {...listProps}
             tasks={nextTasks}
             emptyTitle={tasks.length ? 'Nothing pending' : 'No tasks yet'}
-            emptyText={tasks.length ? 'Every task is done.' : 'Add your first assignment, quiz or project.'}
+            emptyText={tasks.length ? 'Every task is done.' : onAdd ? 'Add your first assignment, quiz or project.' : 'Your teachers have not added any tasks.'}
             emptyAction="Add task"
-            onEmptyAction={() => onAdd()}
+            onEmptyAction={onAdd && (() => onAdd())}
           />
         </section>
 
@@ -63,6 +84,12 @@ export default function Dashboard({ tasks, onAdd, ...listProps }) {
           </aside>
         )}
       </div>
+      {showOverview && user.role !== 'teacher' && (
+        <section className="dashboard-subjects">
+          <h2>Subjects</h2>
+          <SubjectCards tasks={tasks} />
+        </section>
+      )}
     </>
   )
 }

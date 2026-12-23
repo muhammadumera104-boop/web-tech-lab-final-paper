@@ -15,10 +15,12 @@ export default function Header({ title, theme, onMenu, onAdd, onTheme }) {
       >
         {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
       </button>
-      <button className="button button-primary" onClick={onAdd}>
-        <Plus size={18} aria-hidden="true" />
-        Add task
-      </button>
+      {onAdd && (
+        <button className="button button-primary" onClick={onAdd}>
+          <Plus size={18} aria-hidden="true" />
+          Add task
+        </button>
+      )}
     </header>
   )
 }

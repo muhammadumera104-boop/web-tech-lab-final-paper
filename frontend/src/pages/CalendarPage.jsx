@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import TaskList from '../components/TaskList.jsx'
+import { subjectClass } from '../services/subjects.js'
 import { addDays, dayNumber, fullDate, isLate, toDate, toText, todayText } from '../services/dates.js'
 
 const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -64,7 +65,7 @@ export default function CalendarPage({ tasks, onAdd, ...listProps }) {
               {due.slice(0, 2).map((task) => (
                 <span
                   key={task.id}
-                  className={`calendar-task ${task.status === 'Done' ? 'calendar-done' : isLate(task) ? 'calendar-late' : ''}`}
+                  className={`calendar-task ${subjectClass(task.subject)} ${task.status === 'Done' ? 'calendar-done' : isLate(task) ? 'calendar-late' : ''}`}
                 >
                   {task.title}
                 </span>
@@ -78,10 +79,12 @@ export default function CalendarPage({ tasks, onAdd, ...listProps }) {
 
       <div className="section-head">
         <h2>{fullDate(selected)}</h2>
-        <button className="button button-plain" onClick={() => onAdd({ dueDate: selected })}>
-          <Plus size={18} aria-hidden="true" />
-          Add for this day
-        </button>
+        {onAdd && (
+          <button className="button button-plain" onClick={() => onAdd({ dueDate: selected })}>
+            <Plus size={18} aria-hidden="true" />
+            Add for this day
+          </button>
+        )}
       </div>
       {selectedTasks.length > 0 ? (
         <TaskList {...listProps} tasks={selectedTasks} />

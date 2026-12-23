@@ -15,7 +15,7 @@ export default function TaskList({
         <NotebookPen size={34} aria-hidden="true" />
         <p className="state-title">{emptyTitle}</p>
         <p>{emptyText}</p>
-        <button className="button button-plain" onClick={onEmptyAction}>{emptyAction}</button>
+        {onEmptyAction && <button className="button button-plain" onClick={onEmptyAction}>{emptyAction}</button>}
       </div>
     )
   }

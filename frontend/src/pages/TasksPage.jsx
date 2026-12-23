@@ -17,9 +17,9 @@ const sorters = {
   'Title A to Z': (a, b) => a.title.localeCompare(b.title),
 }
 
-const noFilters = { search: '', status: 'All', priority: 'All', category: 'All', tag: 'All' }
+const noFilters = { search: '', status: 'All', priority: 'All', category: 'All', tag: 'All', subject: 'All' }
 
-export default function TasksPage({ tasks, onAdd, notify, ...listProps }) {
+export default function TasksPage({ user, tasks, onAdd, notify, ...listProps }) {
   const [filters, setFilters] = useState({ ...noFilters, sort: 'Due date' })
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
@@ -36,6 +36,7 @@ export default function TasksPage({ tasks, onAdd, notify, ...listProps }) {
         (filters.status === 'All' || task.status === filters.status) &&
         (filters.priority === 'All' || task.priority === filters.priority) &&
         (filters.category === 'All' || task.category === filters.category) &&
+        (filters.subject === 'All' || task.subject === filters.subject) &&
         (tag === 'All' || task.tags.includes(tag)),
     )
     .sort(sorters[filters.sort])
@@ -66,6 +67,7 @@ export default function TasksPage({ tasks, onAdd, notify, ...listProps }) {
         </button>
       </div>
       <TaskFilters
+        showSubject={user.role !== 'teacher'} // a teacher has only one subject
         filters={{ ...filters, tag }}
         tags={allTags}
         sortNames={Object.keys(sorters)}
@@ -81,10 +83,10 @@ export default function TasksPage({ tasks, onAdd, notify, ...listProps }) {
         tasks={found.slice(start, start + pageSize)}
         emptyTitle={tasks.length ? 'No tasks match' : 'No tasks yet'}
         emptyText={
-          tasks.length ? 'Try another title or remove the filters.' : 'Add your first assignment, quiz or project.'
+          tasks.length ? 'Try another title or remove the filters.' : onAdd ? 'Add your first assignment, quiz or project.' : 'Your teachers have not added any tasks.'
         }
         emptyAction={tasks.length ? 'Clear search and filters' : 'Add task'}
-        onEmptyAction={tasks.length ? () => setFilters((old) => ({ ...old, ...noFilters })) : () => onAdd()}
+        onEmptyAction={tasks.length ? () => setFilters((old) => ({ ...old, ...noFilters })) : onAdd && (() => onAdd())}
       />
       {ready && found.length > 5 && (
         <Pagination

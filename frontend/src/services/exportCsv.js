@@ -1,6 +1,7 @@
 const columns = [
   ['Title', (task) => task.title],
   ['Description', (task) => task.description],
+  ['Subject', (task) => task.subject],
   ['Category', (task) => task.category],
   ['Tags', (task) => task.tags.join(', ')],
   ['Priority', (task) => task.priority],

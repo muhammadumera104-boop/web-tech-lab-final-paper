@@ -2,6 +2,17 @@
 
 A full-stack CRUD web application where students add, view, edit, delete, search and filter their tasks, and mark them done with one click.
 
+## Features
+
+- Add, view, edit and delete tasks, with form validation and a confirmation before deleting
+- Search by title, filter by status, priority, category and tag, sort, and move through pages
+- Dashboard with totals, late tasks, the next 7 days and progress per category
+- Kanban board: drag a task to To do, In progress or Done, or use the box on the task
+- Calendar with the tasks of each day
+- Productivity analytics: completion rate, on-time rate, finished tasks per day and streak
+- CSV export of the tasks that match the search and filters
+- Light and dark mode, desktop and phone layout
+
 **Live website:** https://web-lab-final-wine.vercel.app  
 **Live API:** https://student-task-tracker-api-production.up.railway.app/api/health
 
@@ -22,9 +33,9 @@ React (Vercel)  ->  Express API (Railway)  ->  Supabase PostgreSQL
 
 ```
 frontend/
-  src/components/   Header, Sidebar, Dashboard, TaskForm, TaskList, TaskCard, SearchBar, StatisticsCards, ...
-  src/pages/        DashboardPage, TasksPage
-  src/services/     taskService.js (all API calls), dates.js
+  src/components/   Header, Sidebar, Dashboard, TaskForm, TaskList, TaskCard, SearchBar, StatisticsCards, BoardCard, BarChart, ...
+  src/pages/        DashboardPage, TasksPage, BoardPage, CalendarPage, AnalyticsPage
+  src/services/     taskService.js (all API calls), stats.js, exportCsv.js, theme.js, dates.js, options.js
   src/assets/       logo
   src/App.jsx       state and actions
   vercel.json       Vercel settings
@@ -98,11 +109,13 @@ Body for POST. PUT accepts the same fields plus `status`, and at least one must 
   "title": "Physics lab report",
   "description": "Write up the pendulum experiment",
   "priority": "High",
-  "dueDate": "2026-12-24"
+  "dueDate": "2026-12-24",
+  "category": "Assignment",
+  "tags": ["physics", "lab"]
 }
 ```
 
-`title`, `priority` (Low, Medium, High) and `dueDate` (YYYY-MM-DD) are required. `status` is Pending or Done.
+`title`, `priority` (Low, Medium, High) and `dueDate` (YYYY-MM-DD) are required. `status` is Pending or Done. `category` is Assignment, Quiz, Project, Exam or Other. `tags` holds up to 5 short words. `in_progress` (true or false) marks a pending task as started. The API sets `completed_at` when a task becomes Done.
 
 ## Test the API
 

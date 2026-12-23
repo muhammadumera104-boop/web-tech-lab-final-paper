@@ -1,4 +1,5 @@
 import { Check, Pencil, RotateCcw, Trash2 } from 'lucide-react'
+import TagList from './TagList.jsx'
 import { dayNumber, dueLabel, fullDate, isLate, monthName } from '../services/dates.js'
 
 export default function TaskCard({ task, busy, onEdit, onDelete, onToggle }) {
@@ -17,7 +18,10 @@ export default function TaskCard({ task, busy, onEdit, onDelete, onToggle }) {
         {task.description && <p className="task-description">{task.description}</p>}
         <div className="task-meta">
           <span className={`priority priority-${task.priority.toLowerCase()}`}>{task.priority} priority</span>
+          <span className="due">{task.category}</span>
           <span className={late ? 'due due-late' : 'due'}>{done ? 'Done' : dueLabel(task.dueDate)}</span>
+          {task.in_progress && <span className="in-progress">In progress</span>}
+          <TagList tags={task.tags} />
         </div>
       </div>
 

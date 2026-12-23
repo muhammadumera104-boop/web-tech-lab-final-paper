@@ -1,4 +1,5 @@
-import { CloudOff, NotebookPen } from 'lucide-react'
+import { NotebookPen } from 'lucide-react'
+import LoadState from './LoadState.jsx'
 import TaskCard from './TaskCard.jsx'
 
 // Shows one of four states: loading, error, empty, or the tasks.
@@ -6,26 +7,7 @@ export default function TaskList({
   tasks, loading, loadError, busyId, onRetry, onEdit, onDelete, onToggle,
   emptyTitle, emptyText, emptyAction, onEmptyAction,
 }) {
-  if (loading) {
-    return (
-      <div className="state" role="status">
-        <span className="spinner" aria-hidden="true" />
-        <p className="state-title">Loading...</p>
-        <p>Getting your tasks from the server.</p>
-      </div>
-    )
-  }
-
-  if (loadError) {
-    return (
-      <div className="state state-error" role="alert">
-        <CloudOff size={34} aria-hidden="true" />
-        <p className="state-title">Your tasks could not be loaded</p>
-        <p>{loadError}</p>
-        <button className="button button-primary" onClick={onRetry}>Try again</button>
-      </div>
-    )
-  }
+  if (loading || loadError) return <LoadState loading={loading} loadError={loadError} onRetry={onRetry} />
 
   if (tasks.length === 0) {
     return (

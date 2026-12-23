@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { todayText } from '../services/dates.js'
+import { CATEGORIES } from '../services/options.js'
 import Modal from './Modal.jsx'
+
+// "physics, lab" becomes ['physics', 'lab']
+const splitTags = (text) => text.split(',').map((tag) => tag.trim()).filter(Boolean)
 
 function validate(values) {
   const errors = {}
@@ -9,6 +13,9 @@ function validate(values) {
   if (values.description.length > 1000) errors.description = 'Use 1000 characters or less'
   if (!values.priority) errors.priority = 'Choose a priority'
   if (!values.dueDate) errors.dueDate = 'Choose a due date'
+  const tags = splitTags(values.tags)
+  if (tags.length > 5) errors.tags = 'Use 5 tags or less'
+  else if (tags.some((tag) => tag.length > 20)) errors.tags = 'Use 20 characters or less for each tag'
   return errors
 }
 
@@ -20,6 +27,8 @@ export default function TaskForm({ task, onSave, onClose }) {
     description: task.description ?? '',
     priority: task.priority ?? '',
     dueDate: task.dueDate ?? '',
+    category: task.category ?? 'Other',
+    tags: (task.tags ?? []).join(', '),
     status: task.status ?? 'Pending',
   })
   const [errors, setErrors] = useState({})
@@ -41,7 +50,7 @@ export default function TaskForm({ task, onSave, onClose }) {
     setSaving(true)
     setSaveError('')
     try {
-      await onSave(values)
+      await onSave({ ...values, tags: splitTags(values.tags) })
     } catch (error) {
       setErrors(error.fields ?? {})
       setSaveError(error.message)
@@ -93,6 +102,21 @@ export default function TaskForm({ task, onSave, onClose }) {
             <label htmlFor="dueDate">Due date</label>
             <input type="date" min={editing ? undefined : todayText()} {...field('dueDate')} />
             {message('dueDate')}
+          </div>
+        </div>
+
+        <div className="field-row">
+          <div className="field">
+            <label htmlFor="category">Category</label>
+            <select {...field('category')}>
+              {CATEGORIES.map((name) => <option key={name}>{name}</option>)}
+            </select>
+            {message('category')}
+          </div>
+          <div className="field">
+            <label htmlFor="tags">Tags <span className="optional">(optional)</span></label>
+            <input type="text" placeholder="physics, lab" {...field('tags')} />
+            {message('tags')}
           </div>
         </div>
 

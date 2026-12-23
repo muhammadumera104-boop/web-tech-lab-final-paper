@@ -1,9 +1,12 @@
-import { LayoutDashboard, ListTodo, X } from 'lucide-react'
+import { CalendarDays, ChartNoAxesColumn, Columns3, LayoutDashboard, ListTodo, X } from 'lucide-react'
 import logo from '../assets/logo.svg'
 
 const links = [
   { page: 'dashboard', label: 'Dashboard', Icon: LayoutDashboard },
   { page: 'tasks', label: 'All tasks', Icon: ListTodo },
+  { page: 'board', label: 'Board', Icon: Columns3 },
+  { page: 'calendar', label: 'Calendar', Icon: CalendarDays },
+  { page: 'analytics', label: 'Analytics', Icon: ChartNoAxesColumn },
 ]
 
 export default function Sidebar({ page, open, onClose }) {

@@ -11,7 +11,7 @@ export default function TaskList({
       <div className="state" role="status">
         <span className="spinner" aria-hidden="true" />
         <p className="state-title">Loading...</p>
-        <p>The server can take up to a minute to wake up.</p>
+        <p>Getting your tasks from the server.</p>
       </div>
     )
   }

@@ -7,12 +7,12 @@ A full-stack CRUD web application where students add, view, edit, delete, search
 | Frontend | React, Vite, JavaScript, CSS |
 | Backend | Node.js, Express REST API |
 | Database | Supabase PostgreSQL |
-| Hosting | Vercel (frontend), Render (backend) |
+| Hosting | Vercel (frontend), Railway (backend) |
 
 The browser talks only to the Express API. Only the API talks to Supabase.
 
 ```
-React (Vercel)  ->  Express API (Render)  ->  Supabase PostgreSQL
+React (Vercel)  ->  Express API (Railway)  ->  Supabase PostgreSQL
 ```
 
 ## Folder structure
@@ -24,6 +24,7 @@ frontend/
   src/services/     taskService.js (all API calls), dates.js
   src/assets/       logo
   src/App.jsx       state and actions
+  vercel.json       Vercel settings
 backend/
   server.js         starts the server
   src/app.js        middleware and routes
@@ -33,7 +34,7 @@ backend/
   src/config/       Supabase connection
   database/         schema.sql
   postman/          tests for every endpoint
-render.yaml         Render settings
+  railway.json      Railway settings
 ```
 
 ## Run it on your computer
@@ -51,7 +52,7 @@ copy .env.example .env
 npm run dev
 ```
 
-Fill in `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env` before the last command. The API runs on http://localhost:5000.
+Fill in `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env` before the last command. The API runs on http://localhost:5000.
 
 **3. Frontend**, in a second terminal.
 
@@ -68,11 +69,11 @@ Open http://localhost:5173.
 
 | File | Name | Meaning |
 |---|---|---|
-| backend/.env | `PORT` | Port of the API. Render sets it by itself. |
+| backend/.env | `PORT` | Port of the API. Railway sets it by itself. |
 | backend/.env | `CLIENT_URL` | Frontend address allowed by CORS. Separate several with commas. |
 | backend/.env | `SUPABASE_URL` | Address of the Supabase project |
-| backend/.env | `SUPABASE_SECRET_KEY` | Secret key. Backend only, never in the frontend. |
-| frontend/.env | `VITE_API_URL` | Address of the API, ending in `/api` |
+| backend/.env | `SUPABASE_SERVICE_ROLE_KEY` | Service role (secret) key. Backend only, never in the frontend. |
+| frontend/.env | `VITE_API_URL` | Address of the backend, without `/api` |
 
 `.env` files are ignored by Git.
 
@@ -110,8 +111,8 @@ npx newman run backend/postman/student-task-tracker.postman_collection.json
 
 ## Deployment
 
-**Backend on Render:** create a Web Service from this repository with root directory `backend`, build command `npm ci` and start command `npm start`. Add `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `CLIENT_URL` (the Vercel address).
+Both projects are deployed from this repository.
 
-**Frontend on Vercel:** import this repository with root directory `frontend` and add `VITE_API_URL` (the Render address followed by `/api`). Deploy again after changing it, because Vite reads it during the build.
+**Backend on Railway:** root directory `backend`, start command `npm start`, health check `/api/health`. Variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `CLIENT_URL` (the Vercel address). Railway sets `PORT` by itself.
 
-Render's free plan puts the API to sleep when nobody uses it, so the first request can take about a minute.
+**Frontend on Vercel:** root directory `frontend`, build command `npm run build`, output directory `dist`. Variable: `VITE_API_URL` (the Railway address). Deploy again after changing it, because Vite reads it during the build.

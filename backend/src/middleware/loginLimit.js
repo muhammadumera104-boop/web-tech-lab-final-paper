@@ -3,7 +3,9 @@ const LIMIT = 10
 const WAIT = 15 * 60 * 1000
 const wrongLogins = new Map() // key -> { count, until }
 
-const keyOf = (req) => `${req.ip} ${String(req.body?.email ?? '').trim().toLowerCase()}`
+// Railway writes the visitor's address in X-Real-IP. Without a proxy, req.ip is the address.
+const addressOf = (req) => req.headers['x-real-ip'] ?? req.ip
+const keyOf = (req) => `${addressOf(req)} ${String(req.body?.email ?? '').trim().toLowerCase()}`
 
 export function loginLimit(req, res, next) {
   const entry = wrongLogins.get(keyOf(req))

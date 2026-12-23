@@ -1,28 +1,28 @@
 import { useState } from 'react'
 import Banner from '../components/Banner.jsx'
 import TaskList from '../components/TaskList.jsx'
-import { dueLabel } from '../services/dates.js'
+import { dueLabel, statusOf } from '../services/dates.js'
 import { subjectClass, subjectPhoto } from '../services/subjects.js'
-
-const views = ['All', 'Pending', 'Done']
 
 // The page of one subject: its photo, the progress and only its tasks.
 export default function SubjectPage({ subject, tasks, onAdd, ...listProps }) {
   const [view, setView] = useState('All')
   const own = tasks.filter((task) => task.subject === subject)
   const done = own.filter((task) => task.status === 'Done').length
-  const next = own.find((task) => task.status === 'Pending') // tasks arrive sorted by due date
-  const shown = view === 'All' ? own : own.filter((task) => task.status === view)
+  const next = own.find((task) => statusOf(task) === 'Pending') // tasks arrive sorted by due date
+  const inView = (name) => (name === 'All' ? own : own.filter((task) => statusOf(task) === name))
+  const shown = inView(view)
+  const views = own.some((task) => task.missed) ? ['All', 'Pending', 'Done', 'Missed'] : ['All', 'Pending', 'Done']
   const ready = !listProps.loading && !listProps.loadError
 
   let title = 'Nothing to do here yet'
   let text = 'New tasks for this subject will appear on this page.'
   if (next) {
     title = `Next: ${next.title}`
-    text = dueLabel(next.dueDate)
+    text = dueLabel(next)
   } else if (own.length > 0) {
-    title = 'All done'
-    text = 'Every task of this subject is finished.'
+    title = done === own.length ? 'All done' : 'Nothing left to do'
+    text = done === own.length ? 'Every task of this subject is finished.' : 'The other tasks are closed.'
   }
 
   return (
@@ -41,7 +41,7 @@ export default function SubjectPage({ subject, tasks, onAdd, ...listProps }) {
         <div className="views" role="group" aria-label="Show">
           {views.map((name) => (
             <button key={name} aria-pressed={view === name} onClick={() => setView(name)}>
-              {name} ({name === 'All' ? own.length : own.filter((task) => task.status === name).length})
+              {name} ({inView(name).length})
             </button>
           ))}
         </div>

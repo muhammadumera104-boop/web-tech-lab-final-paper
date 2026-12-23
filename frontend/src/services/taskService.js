@@ -43,6 +43,10 @@ export const updateTask = (id, changes) =>
   request(`/items/${id}`, { method: 'PUT', body: JSON.stringify(changes) })
 export const deleteTask = (id) => request(`/items/${id}`, { method: 'DELETE' })
 
+// AI guide: earlier is the talk so far, [{ question, answer }]
+export const askGuide = (id, question, earlier) =>
+  request(`/items/${id}/guide`, { method: 'POST', body: JSON.stringify({ question, earlier }) })
+
 // Accounts: admin only
 export const getUsers = () => request('/users')
 export const createUser = (user) => request('/users', { method: 'POST', body: JSON.stringify(user) })

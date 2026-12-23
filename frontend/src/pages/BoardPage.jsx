@@ -9,6 +9,7 @@ const columns = [
 ]
 
 function columnOf(task) {
+  if (task.missed) return 'Missed'
   if (task.status === 'Done') return 'Done'
   return task.in_progress ? 'In progress' : 'To do'
 }
@@ -16,6 +17,9 @@ function columnOf(task) {
 export default function BoardPage({ tasks, busyId, onEdit, onChange }) {
   const [dragged, setDragged] = useState(null) // the task being dragged
   const [over, setOver] = useState('') // the column under the mouse
+
+  // Students also get a Missed column. Nothing can be dropped there.
+  const shown = tasks.some((task) => task.missed) ? [...columns, { name: 'Missed' }] : columns
 
   function move(task, name) {
     if (columnOf(task) === name) return
@@ -34,7 +38,7 @@ export default function BoardPage({ tasks, busyId, onEdit, onChange }) {
     <>
       <p className="page-note">Drag a task to another column, or choose the column on the task.</p>
       <div className="board">
-        {columns.map(({ name }) => {
+        {shown.map(({ name, changes }) => {
           const group = tasks.filter((task) => columnOf(task) === name)
           return (
             <section
@@ -42,6 +46,7 @@ export default function BoardPage({ tasks, busyId, onEdit, onChange }) {
               className={over === name ? 'board-column board-column-over' : 'board-column'}
               aria-label={name}
               onDragOver={(event) => {
+                if (!changes) return setOver('')
                 event.preventDefault() // allows dropping here
                 setOver(name)
               }}

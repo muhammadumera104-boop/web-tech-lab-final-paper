@@ -13,6 +13,7 @@ function validate(values) {
   if (values.description.length > 1000) errors.description = 'Use 1000 characters or less'
   if (!values.priority) errors.priority = 'Choose a priority'
   if (!values.dueDate) errors.dueDate = 'Choose a due date'
+  if (!values.dueTime) errors.dueTime = 'Choose a due time'
   const tags = splitTags(values.tags)
   if (tags.length > 5) errors.tags = 'Use 5 tags or less'
   else if (tags.some((tag) => tag.length > 20)) errors.tags = 'Use 20 characters or less for each tag'
@@ -27,6 +28,8 @@ export default function TaskForm({ task, chooseSubject, onSave, onClose }) {
     description: task.description ?? '',
     priority: task.priority ?? '',
     dueDate: task.dueDate ?? '',
+    dueTime: task.dueTime ?? '23:59',
+    allow_late: task.allow_late ?? false,
     category: task.category ?? 'Other',
     tags: (task.tags ?? []).join(', '),
     subject: task.subject ?? 'General', // the API ignores this for teachers
@@ -37,7 +40,8 @@ export default function TaskForm({ task, chooseSubject, onSave, onClose }) {
   const [saving, setSaving] = useState(false)
 
   function handleChange(event) {
-    const { name, value } = event.target
+    const { name, type, checked } = event.target
+    const value = type === 'checkbox' ? checked : event.target.value
     setValues((old) => ({ ...old, [name]: value }))
     setErrors((old) => ({ ...old, [name]: undefined }))
   }
@@ -110,25 +114,41 @@ export default function TaskForm({ task, chooseSubject, onSave, onClose }) {
             {message('priority')}
           </div>
           <div className="field">
-            <label htmlFor="dueDate">Due date</label>
-            <input type="date" min={editing ? undefined : todayText()} {...field('dueDate')} />
-            {message('dueDate')}
-          </div>
-        </div>
-
-        <div className="field-row">
-          <div className="field">
             <label htmlFor="category">Category</label>
             <select {...field('category')}>
               {CATEGORIES.map((name) => <option key={name}>{name}</option>)}
             </select>
             {message('category')}
           </div>
+        </div>
+
+        <div className="field-row">
           <div className="field">
-            <label htmlFor="tags">Tags <span className="optional">(optional)</span></label>
-            <input type="text" placeholder="physics, lab" {...field('tags')} />
-            {message('tags')}
+            <label htmlFor="dueDate">Due date</label>
+            <input type="date" min={editing ? undefined : todayText()} {...field('dueDate')} />
+            {message('dueDate')}
           </div>
+          <div className="field">
+            <label htmlFor="dueTime">Due time</label>
+            <input type="time" {...field('dueTime')} />
+            {message('dueTime')}
+          </div>
+        </div>
+
+        <div className="field check">
+          <input type="checkbox" id="allow_late" name="allow_late" checked={values.allow_late} onChange={handleChange} aria-describedby="late-help" />
+          <label htmlFor="allow_late">Allow late work</label>
+          <p id="late-help">
+            {values.allow_late
+              ? 'Students can still finish the task after the due time.'
+              : 'Students who are not done at the due time get Missed.'}
+          </p>
+        </div>
+
+        <div className="field">
+          <label htmlFor="tags">Tags <span className="optional">(optional)</span></label>
+          <input type="text" placeholder="physics, lab" {...field('tags')} />
+          {message('tags')}
         </div>
 
         {editing && (

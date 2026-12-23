@@ -2,6 +2,7 @@
 import { addDays, isLate, toText, todayText } from './dates.js'
 
 const isDone = (task) => task.status === 'Done'
+const inTime = (task) => new Date(task.completed_at) <= new Date(`${task.dueDate}T${task.dueTime}:59`)
 const finishedDay = (task) => toText(new Date(task.completed_at))
 
 // [{ name: 'Quiz', total: 3, done: 1 }, ...]
@@ -13,8 +14,9 @@ export const countBy = (tasks, field, names) =>
 
 export function attention(tasks) {
   const today = todayText()
-  const pending = tasks.filter((task) => !isDone(task))
+  const pending = tasks.filter((task) => !isDone(task) && !task.missed)
   return {
+    missed: tasks.filter((task) => task.missed).length,
     late: pending.filter(isLate).length,
     today: pending.filter((task) => task.dueDate === today).length,
     inProgress: pending.filter((task) => task.in_progress).length,
@@ -25,7 +27,7 @@ export function attention(tasks) {
 export function dueInNextDays(tasks, days) {
   return Array.from({ length: days }, (_, i) => {
     const date = addDays(todayText(), i)
-    return { date, value: tasks.filter((task) => !isDone(task) && task.dueDate === date).length }
+    return { date, value: tasks.filter((task) => !isDone(task) && !task.missed && task.dueDate === date).length }
   })
 }
 
@@ -52,6 +54,6 @@ export function productivity(tasks, days) {
     streak,
     lastWeek: perDay.slice(-7).reduce((sum, item) => sum + item.value, 0),
     completionRate: percent(tasks.filter(isDone).length, tasks.length),
-    onTimeRate: percent(finished.filter((task) => finishedDay(task) <= task.dueDate).length, finished.length),
+    onTimeRate: percent(finished.filter(inTime).length, finished.length),
   }
 }

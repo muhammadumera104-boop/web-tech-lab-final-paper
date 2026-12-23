@@ -555,6 +555,125 @@
       ]
     },
     {
+      "name": "Close a task after its due time",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dueDate\": \"2026-12-01\",\n  \"dueTime\": \"10:00\",\n  \"allow_late\": false\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200))",
+              "pm.test('Response is JSON', () => pm.response.json())",
+              "pm.test('Task is closed', () => pm.expect(pm.response.json().closed).to.be.true)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Allow late work",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"allow_late\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200))",
+              "pm.test('Response is JSON', () => pm.response.json())",
+              "pm.test('Task is open again', () => { const t = pm.response.json(); pm.expect(t.closed).to.be.false; pm.expect(t.past_due).to.be.true })"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update with a wrong due time",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dueTime\": \"25:00\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400))",
+              "pm.test('Response is JSON', () => pm.response.json())",
+              "pm.test('Due time error is sent', () => pm.expect(pm.response.json().errors.dueTime).to.be.a('string'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI guide is only for students",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items/{{taskId}}/guide",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"How do I start?\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 403', () => pm.response.to.have.status(403))",
+              "pm.test('Response is JSON', () => pm.response.json())"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "Delete a task",
       "request": {
         "method": "DELETE",

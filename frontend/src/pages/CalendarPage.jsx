@@ -65,7 +65,7 @@ export default function CalendarPage({ tasks, onAdd, ...listProps }) {
               {due.slice(0, 2).map((task) => (
                 <span
                   key={task.id}
-                  className={`calendar-task ${subjectClass(task.subject)} ${task.status === 'Done' ? 'calendar-done' : isLate(task) ? 'calendar-late' : ''}`}
+                  className={`calendar-task ${subjectClass(task.subject)} ${task.status === 'Done' ? 'calendar-done' : isLate(task) || task.missed ? 'calendar-late' : ''}`}
                 >
                   {task.title}
                 </span>

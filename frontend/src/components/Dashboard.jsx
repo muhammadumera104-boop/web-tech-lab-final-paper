@@ -1,4 +1,4 @@
-import { dayNumber, fullDate, weekDay } from '../services/dates.js'
+import { dayNumber, fullDate, statusOf, weekDay } from '../services/dates.js'
 import library from '../assets/photos/library.webp'
 import { subjectPhoto } from '../services/subjects.js'
 import { CATEGORIES } from '../services/options.js'
@@ -16,15 +16,14 @@ function greeting() {
   return hour < 17 ? 'Good afternoon' : 'Good evening'
 }
 
-function summary({ late, today }) {
-  if (late > 0) return `${late} ${late === 1 ? 'task is' : 'tasks are'} late and ${today} due today.`
-  if (today > 0) return `${today} ${today === 1 ? 'task is' : 'tasks are'} due today.`
-  return 'Nothing is late or due today.'
+function summary({ missed, late, today }) {
+  const parts = [missed && `${missed} missed`, late && `${late} late`, today && `${today} due today`].filter(Boolean)
+  return parts.length ? `Your tasks: ${parts.join(', ')}.` : 'Nothing is late or due today.'
 }
 
 // Greeting, totals, the five pending tasks that are due first, and an overview beside them.
 export default function Dashboard({ user, tasks, onAdd, ...listProps }) {
-  const nextTasks = tasks.filter((task) => task.status === 'Pending').slice(0, 5)
+  const nextTasks = tasks.filter((task) => statusOf(task) === 'Pending').slice(0, 5)
   const ready = !listProps.loading && !listProps.loadError
   const showOverview = ready && tasks.length > 0
   const now = attention(tasks)
@@ -58,6 +57,7 @@ export default function Dashboard({ user, tasks, onAdd, ...listProps }) {
             <section>
               <h2>Right now</h2>
               <ul className="attention">
+                {now.missed > 0 && <li className="attention-late"><strong>{now.missed}</strong> missed</li>}
                 <li className={now.late ? 'attention-late' : undefined}><strong>{now.late}</strong> late</li>
                 <li><strong>{now.today}</strong> due today</li>
                 <li><strong>{now.inProgress}</strong> in progress</li>

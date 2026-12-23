@@ -7,6 +7,8 @@ A full-stack CRUD web application where teachers add tasks for their subject, an
 - Login for three roles: admin, teacher and student (see [Roles](#roles))
 - A page for every subject with its photo, progress and tasks
 - Add, view, edit and delete tasks, with form validation and a confirmation before deleting
+- Due date and time for every task. The teacher chooses if late work is accepted; a student who is not done when the task closes gets **Missed**
+- AI guide for students: basic hints for a task, answered by Claude. It does not write the finished work
 - Search by title, filter by status, priority, category, tag and subject, sort, and move through pages
 - Dashboard with totals, late tasks, the next 7 days and progress per category
 - Kanban board: drag a task to To do, In progress or Done, or use the box on the task
@@ -35,8 +37,8 @@ React (Vercel)  ->  Express API (Railway)  ->  Supabase PostgreSQL
 
 | Role | Can do |
 |---|---|
-| Student | See the tasks of every subject and change only their own status |
-| Teacher | Add, edit and delete tasks of their own subject, and see how many students are done |
+| Student | See the tasks of every subject, change only their own status while a task is open, and ask the AI guide for hints |
+| Teacher | Add, edit and delete tasks of their own subject, allow late work, and see how many students are done or missed it |
 | Admin | Manage the tasks of all subjects, add and delete teacher and student accounts |
 
 Passwords are stored as bcrypt hashes. After login the API gives a signed token (JWT) that works for 8 hours. The API checks the role on every request, so hiding a button in the browser is not the only protection.
@@ -45,7 +47,7 @@ Passwords are stored as bcrypt hashes. After login the API gives a signed token 
 
 ```
 frontend/
-  src/components/   Header, Sidebar, Dashboard, TaskForm, TaskList, TaskCard, SearchBar, StatisticsCards, BoardCard, BarChart, ...
+  src/components/   Header, Sidebar, Dashboard, TaskForm, TaskList, TaskCard, SearchBar, StatisticsCards, BoardCard, GuideDialog, BarChart, ...
   src/pages/        DashboardPage, TasksPage, BoardPage, CalendarPage, AnalyticsPage, SubjectsPage, SubjectPage, LoginPage, AccountsPage
   src/services/     taskService.js (all API calls), session.js (login token), subjects.js, stats.js, exportCsv.js, theme.js, dates.js, options.js
   src/assets/       logo and photos (from Unsplash, free to use)
@@ -56,8 +58,8 @@ backend/
   src/app.js        middleware and routes
   src/routes/       API addresses
   src/controllers/  database work for each route
-  src/middleware/   login and roles, login limit, validation, request log, error handling
-  src/config/       Supabase connection, subjects
+  src/middleware/   login and roles, login limit, validation, limits of the AI guide, request log, error handling
+  src/config/       Supabase connection, subjects, deadlines
   database/         schema.sql, seed.js (creates the accounts)
   postman/          tests for every endpoint
   railway.json      Railway settings
@@ -106,6 +108,7 @@ Open http://localhost:5173.
 | backend/.env | `SUPABASE_URL` | Address of the Supabase project |
 | backend/.env | `SUPABASE_SERVICE_ROLE_KEY` | Service role (secret) key. Backend only, never in the frontend. |
 | backend/.env | `JWT_SECRET` | Long random text that signs the login tokens |
+| backend/.env | `ANTHROPIC_API_KEY` | Optional. Key from the Claude Console for the AI guide. Backend only. Without it the guide is hidden. |
 | backend/.env | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_PASSWORD` | Only for `npm run seed` |
 | frontend/.env | `VITE_API_URL` | Address of the backend, without `/api` |
 
@@ -123,6 +126,7 @@ Open http://localhost:5173.
 | POST | `/api/items` | teacher, admin | 201 | 400, 401, 403, 500 |
 | PUT | `/api/items/:id` | logged in | 200 | 400, 401, 403, 404, 500 |
 | DELETE | `/api/items/:id` | teacher, admin | 200 | 400, 401, 403, 404, 500 |
+| POST | `/api/items/:id/guide` | student | 200 | 400, 401, 403, 404, 429, 503 |
 | GET | `/api/users` | admin | 200 | 401, 403 |
 | POST | `/api/users` | admin | 201 | 400, 401, 403, 409 |
 | DELETE | `/api/users/:id` | admin | 200 | 400, 401, 403, 404 |
@@ -137,12 +141,29 @@ Body for POST. PUT accepts the same fields plus `status`, and at least one must 
   "description": "Write up the pendulum experiment",
   "priority": "High",
   "dueDate": "2026-12-24",
+  "dueTime": "17:00",
+  "allow_late": false,
   "category": "Assignment",
   "tags": ["physics", "lab"]
 }
 ```
 
 `title`, `priority` (Low, Medium, High) and `dueDate` (YYYY-MM-DD) are required. `status` is Pending or Done. `category` is Assignment, Quiz, Project, Exam or Other. `subject` is Chemistry, Physics, Biology, Maths, English, Computer or General; for a teacher the API always uses their own subject. `tags` holds up to 5 short words. `in_progress` (true or false) marks a pending task as started. The API sets `completed_at` when a task becomes Done.
+
+### Due time and Missed
+
+`dueTime` (HH:MM) is 23:59 and `allow_late` is false if they are not sent. The API compares them with the time in Pakistan and adds these fields to its answers:
+
+| Field | Who gets it | Meaning |
+|---|---|---|
+| `past_due` | everyone | The due time is over |
+| `closed` | everyone | The due time is over and late work is not accepted. A student's change gets 403. |
+| `missed` | student | The task is closed and this student is not done |
+| `students_done`, `students_missed` | teacher, admin | How many students are done or missed the task |
+
+### AI guide
+
+`POST /api/items/:id/guide` with `{ "question": "How do I start?" }` answers `{ "answer": "..." }`. `earlier` can hold up to 3 earlier questions with their answers. The API sends the title, subject, category and description of the task and the question to Claude, never a name or an email address. One student can ask 10 questions in an hour.
 
 ## Test the API
 
@@ -156,6 +177,6 @@ npx newman run backend/postman/student-task-tracker.postman_collection.json --en
 
 Both projects are deployed from this repository.
 
-**Backend on Railway:** root directory `backend`, start command `npm start`, health check `/api/health`. Variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET` and `CLIENT_URL` (the Vercel address). Railway sets `PORT` by itself.
+**Backend on Railway:** root directory `backend`, start command `npm start`, health check `/api/health`. Variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET`, `CLIENT_URL` (the Vercel address) and, for the AI guide, `ANTHROPIC_API_KEY`. Railway sets `PORT` by itself.
 
 **Frontend on Vercel:** root directory `frontend`, build command `npm run build`, output directory `dist`. Variable: `VITE_API_URL` (the Railway address). Deploy again after changing it, because Vite reads it during the build.

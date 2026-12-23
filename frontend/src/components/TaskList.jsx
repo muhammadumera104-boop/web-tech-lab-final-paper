@@ -4,7 +4,7 @@ import TaskCard from './TaskCard.jsx'
 
 // Shows one of four states: loading, error, empty, or the tasks.
 export default function TaskList({
-  tasks, loading, loadError, busyId, onRetry, onEdit, onDelete, onToggle,
+  tasks, loading, loadError, busyId, onRetry, onEdit, onDelete, onToggle, onGuide,
   emptyTitle, emptyText, emptyAction, onEmptyAction,
 }) {
   if (loading || loadError) return <LoadState loading={loading} loadError={loadError} onRetry={onRetry} />
@@ -30,6 +30,7 @@ export default function TaskList({
           onEdit={onEdit}
           onDelete={onDelete}
           onToggle={onToggle}
+          onGuide={onGuide}
         />
       ))}
     </ul>

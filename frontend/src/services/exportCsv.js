@@ -1,3 +1,5 @@
+import { statusOf } from './dates.js'
+
 const columns = [
   ['Title', (task) => task.title],
   ['Description', (task) => task.description],
@@ -6,7 +8,8 @@ const columns = [
   ['Tags', (task) => task.tags.join(', ')],
   ['Priority', (task) => task.priority],
   ['Due date', (task) => task.dueDate],
-  ['Status', (task) => task.status],
+  ['Due time', (task) => task.dueTime],
+  ['Status', statusOf],
 ]
 
 function cell(value) {

@@ -4,9 +4,9 @@ import Pagination from '../components/Pagination.jsx'
 import SearchBar from '../components/SearchBar.jsx'
 import TaskFilters from '../components/TaskFilters.jsx'
 import TaskList from '../components/TaskList.jsx'
-import { todayText } from '../services/dates.js'
+import { statusOf, todayText } from '../services/dates.js'
 import { downloadCsv } from '../services/exportCsv.js'
-import { PRIORITIES } from '../services/options.js'
+import { PRIORITIES, STATUSES } from '../services/options.js'
 
 const byDueDate = (a, b) => a.dueDate.localeCompare(b.dueDate) || a.id - b.id
 const sorters = {
@@ -33,7 +33,7 @@ export default function TasksPage({ user, tasks, onAdd, notify, ...listProps }) 
     .filter(
       (task) =>
         task.title.toLowerCase().includes(filters.search.trim().toLowerCase()) &&
-        (filters.status === 'All' || task.status === filters.status) &&
+        (filters.status === 'All' || statusOf(task) === filters.status) &&
         (filters.priority === 'All' || task.priority === filters.priority) &&
         (filters.category === 'All' || task.category === filters.category) &&
         (filters.subject === 'All' || task.subject === filters.subject) &&
@@ -68,6 +68,7 @@ export default function TasksPage({ user, tasks, onAdd, notify, ...listProps }) 
       </div>
       <TaskFilters
         showSubject={user.role !== 'teacher'} // a teacher has only one subject
+        statuses={user.role === 'student' ? [...STATUSES, 'Missed'] : STATUSES}
         filters={{ ...filters, tag }}
         tags={allTags}
         sortNames={Object.keys(sorters)}

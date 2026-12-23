@@ -40,6 +40,12 @@ alter table public.tasks
   add column if not exists subject text not null default 'General',
   add column if not exists created_by bigint references public.users (id) on delete set null;
 
+-- Until when a task can be handed in, and if the teacher accepts it after that.
+-- A student who is not done when a task closes gets "Missed" (worked out by the API, not saved).
+alter table public.tasks
+  add column if not exists "dueTime" time not null default '23:59',
+  add column if not exists allow_late boolean not null default false;
+
 -- Each student has their own status for a task, so one student cannot change another's.
 create table if not exists public.task_progress (
   task_id      bigint not null references public.tasks (id) on delete cascade,

@@ -12,6 +12,8 @@ function isValidDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
 }
 
+const isValidTime = (value) => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
+
 // Checks only the fields that were sent. Returns { field: message }.
 function checkFields(body) {
   const errors = {}
@@ -35,6 +37,12 @@ function checkFields(body) {
   }
   if (body.dueDate !== undefined && !isValidDate(body.dueDate)) {
     errors.dueDate = 'Due date must be a real date in the form YYYY-MM-DD'
+  }
+  if (body.dueTime !== undefined && !isValidTime(body.dueTime)) {
+    errors.dueTime = 'Due time must be a time in the form HH:MM, from 00:00 to 23:59'
+  }
+  if (body.allow_late !== undefined && typeof body.allow_late !== 'boolean') {
+    errors.allow_late = 'allow_late must be true or false'
   }
   if (body.status !== undefined && !STATUSES.includes(body.status)) {
     errors.status = 'Status must be Pending or Done'
@@ -64,6 +72,8 @@ function pickTaskFields(body) {
   if (body.description !== undefined) task.description = (body.description ?? '').trim()
   if (body.priority !== undefined) task.priority = body.priority
   if (body.dueDate !== undefined) task.dueDate = body.dueDate
+  if (body.dueTime !== undefined) task.dueTime = body.dueTime
+  if (body.allow_late !== undefined) task.allow_late = body.allow_late
   if (body.status !== undefined) task.status = body.status
   if (body.category !== undefined) task.category = body.category
   if (body.subject !== undefined) task.subject = body.subject

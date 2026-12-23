@@ -1,10 +1,14 @@
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import supabase from '../config/supabase.js'
+import { guideIsOn } from './guideController.js'
 import { clearWrongLogins, countWrongLogin } from '../middleware/loginLimit.js'
 
 // Compared when the email is unknown, so both cases take the same time.
 const EMPTY_HASH = bcrypt.hashSync('no such account', 10)
+
+// ai_guide tells the website whether to show the AI guide buttons.
+const forWebsite = (user) => ({ ...user, ai_guide: user.role === 'student' && guideIsOn() })
 
 // POST /api/auth/login
 export async function login(req, res, next) {
@@ -34,7 +38,7 @@ export async function login(req, res, next) {
     clearWrongLogins(req)
     const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '8h' })
     const { password_hash, ...safeUser } = user // the hash never leaves the server
-    res.status(200).json({ token, user: safeUser })
+    res.status(200).json({ token, user: forWebsite(safeUser) })
   } catch (error) {
     next(error)
   }
@@ -42,5 +46,5 @@ export async function login(req, res, next) {
 
 // GET /api/auth/me
 export function me(req, res) {
-  res.status(200).json(req.user)
+  res.status(200).json(forWebsite(req.user))
 }

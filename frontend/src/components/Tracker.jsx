@@ -3,6 +3,7 @@ import Header from './Header.jsx'
 import Sidebar from './Sidebar.jsx'
 import LoadState from './LoadState.jsx'
 import TaskForm from './TaskForm.jsx'
+import GuideDialog from './GuideDialog.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
 import Notification from './Notification.jsx'
 import AccountsPage from '../pages/AccountsPage.jsx'
@@ -47,6 +48,7 @@ export default function Tracker({ user, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [formTask, setFormTask] = useState(null) // null: closed, {}: new task, task: edit
   const [taskToDelete, setTaskToDelete] = useState(null)
+  const [guideTask, setGuideTask] = useState(null) // task of the open AI guide
   const [busyId, setBusyId] = useState(null) // task whose status is being saved
   const [notification, setNotification] = useState(null)
   const [theme, setTheme] = useState(currentTheme)
@@ -99,6 +101,7 @@ export default function Tracker({ user, onLogout }) {
       notify('success', message)
     } catch (error) {
       notify('error', error.message)
+      if (error.status === 403) loadTasks() // the due time passed while the page was open
     } finally {
       setBusyId(null)
     }
@@ -139,6 +142,7 @@ export default function Tracker({ user, onLogout }) {
     onEdit: canManage ? setFormTask : undefined,
     onDelete: canManage ? setTaskToDelete : undefined,
     onToggle: toggleStatus,
+    onGuide: user.ai_guide ? setGuideTask : undefined,
     onChange: changeTask,
     notify,
   }
@@ -164,6 +168,7 @@ export default function Tracker({ user, onLogout }) {
       </div>
 
       {formTask && <TaskForm task={formTask} chooseSubject={user.role === 'admin'} onSave={saveTask} onClose={() => setFormTask(null)} />}
+      {guideTask && <GuideDialog task={guideTask} onClose={() => setGuideTask(null)} />}
       {taskToDelete && (
         <ConfirmDialog
           title="Delete this task?"

@@ -8,7 +8,6 @@ import { requestLogger } from './middleware/requestLogger.js'
 import { notFound, errorHandler } from './middleware/errorHandler.js'
 
 const app = express()
-app.set('trust proxy', 1) // Railway sits in front, so req.ip is the visitor's address
 
 // Only these websites may call the API from a browser.
 // CLIENT_URL can hold more than one address, separated by commas.

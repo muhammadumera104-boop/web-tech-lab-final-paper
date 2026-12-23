@@ -1,3 +1,5 @@
+import { TASK_SUBJECTS } from '../config/roles.js'
+
 const PRIORITIES = ['Low', 'Medium', 'High']
 const STATUSES = ['Pending', 'Done']
 const CATEGORIES = ['Assignment', 'Quiz', 'Project', 'Exam', 'Other']
@@ -40,6 +42,9 @@ function checkFields(body) {
   if (body.category !== undefined && !CATEGORIES.includes(body.category)) {
     errors.category = `Category must be one of: ${CATEGORIES.join(', ')}`
   }
+  if (body.subject !== undefined && !TASK_SUBJECTS.includes(body.subject)) {
+    errors.subject = `Subject must be one of: ${TASK_SUBJECTS.join(', ')}`
+  }
   if (body.tags !== undefined) {
     const isText = (tag) => typeof tag === 'string' && tag.trim() !== '' && tag.trim().length <= 20
     if (!Array.isArray(body.tags) || body.tags.length > MAX_TAGS || !body.tags.every(isText)) {
@@ -61,6 +66,7 @@ function pickTaskFields(body) {
   if (body.dueDate !== undefined) task.dueDate = body.dueDate
   if (body.status !== undefined) task.status = body.status
   if (body.category !== undefined) task.category = body.category
+  if (body.subject !== undefined) task.subject = body.subject
   // Tags are saved in small letters and without repeats.
   if (body.tags !== undefined) task.tags = [...new Set(body.tags.map((tag) => tag.trim().toLowerCase()))]
   if (body.in_progress !== undefined) task.in_progress = body.in_progress
@@ -75,7 +81,7 @@ function pickTaskFields(body) {
 export function validateId(req, res, next) {
   const id = Number(req.params.id)
   if (!Number.isSafeInteger(id) || id < 1) {
-    return res.status(400).json({ message: 'Task id must be a positive number' })
+    return res.status(400).json({ message: 'The id must be a positive number' })
   }
   next()
 }

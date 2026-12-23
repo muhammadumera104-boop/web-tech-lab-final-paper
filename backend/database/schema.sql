@@ -22,3 +22,34 @@ alter table public.tasks
 -- Close the table to the public, then allow only the backend (secret key).
 alter table public.tasks enable row level security;
 grant select, insert, update, delete on public.tasks to service_role;
+
+-- Login accounts. Only the bcrypt hash of a password is stored, never the password.
+create table if not exists public.users (
+  id            bigint generated always as identity primary key,
+  name          text not null check (char_length(trim(name)) between 1 and 60),
+  email         text not null unique check (email = lower(email)),
+  role          text not null check (role in ('admin', 'teacher', 'student')),
+  subject       text,
+  password_hash text not null,
+  created_at    timestamptz not null default now(),
+  check ((role = 'teacher') = (subject is not null)) -- only teachers have a subject
+);
+
+-- Every task belongs to a subject. A teacher manages the tasks of their own subject.
+alter table public.tasks
+  add column if not exists subject text not null default 'General',
+  add column if not exists created_by bigint references public.users (id) on delete set null;
+
+-- Each student has their own status for a task, so one student cannot change another's.
+create table if not exists public.task_progress (
+  task_id      bigint not null references public.tasks (id) on delete cascade,
+  student_id   bigint not null references public.users (id) on delete cascade,
+  status       text not null default 'Pending' check (status in ('Pending', 'Done')),
+  in_progress  boolean not null default false,
+  completed_at timestamptz,
+  primary key (task_id, student_id)
+);
+
+alter table public.users enable row level security;
+alter table public.task_progress enable row level security;
+grant select, insert, update, delete on public.users, public.task_progress to service_role;

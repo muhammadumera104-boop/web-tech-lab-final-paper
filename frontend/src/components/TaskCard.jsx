@@ -1,0 +1,43 @@
+import { Check, Pencil, RotateCcw, Trash2 } from 'lucide-react'
+import { dayNumber, dueLabel, fullDate, isLate, monthName } from '../services/dates.js'
+
+export default function TaskCard({ task, busy, onEdit, onDelete, onToggle }) {
+  const done = task.status === 'Done'
+  const late = isLate(task)
+
+  return (
+    <li className={done ? 'task task-done' : 'task'}>
+      <time className={late ? 'date-tab date-late' : 'date-tab'} dateTime={task.dueDate} title={fullDate(task.dueDate)}>
+        <span className="date-day">{dayNumber(task.dueDate)}</span>
+        <span>{monthName(task.dueDate)}</span>
+      </time>
+
+      <div className="task-body">
+        <h3>{task.title}</h3>
+        {task.description && <p className="task-description">{task.description}</p>}
+        <div className="task-meta">
+          <span className={`priority priority-${task.priority.toLowerCase()}`}>{task.priority} priority</span>
+          <span className={late ? 'due due-late' : 'due'}>{done ? 'Done' : dueLabel(task.dueDate)}</span>
+        </div>
+      </div>
+
+      <div className="task-actions">
+        <button className="button button-status" onClick={() => onToggle(task)} disabled={busy}>
+          {done ? <RotateCcw size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
+          {busy ? 'Saving...' : done ? 'Mark pending' : 'Mark done'}
+        </button>
+        <button className="icon-button" onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`} title="Edit">
+          <Pencil size={18} />
+        </button>
+        <button
+          className="icon-button icon-danger"
+          onClick={() => onDelete(task)}
+          aria-label={`Delete ${task.title}`}
+          title="Delete"
+        >
+          <Trash2 size={18} />
+        </button>
+      </div>
+    </li>
+  )
+}

@@ -1,5 +1,7 @@
 const PRIORITIES = ['Low', 'Medium', 'High']
 const STATUSES = ['Pending', 'Done']
+const CATEGORIES = ['Assignment', 'Quiz', 'Project', 'Exam', 'Other']
+const MAX_TAGS = 5
 
 // True only for real dates written as YYYY-MM-DD (2026-02-31 is rejected).
 function isValidDate(value) {
@@ -35,6 +37,18 @@ function checkFields(body) {
   if (body.status !== undefined && !STATUSES.includes(body.status)) {
     errors.status = 'Status must be Pending or Done'
   }
+  if (body.category !== undefined && !CATEGORIES.includes(body.category)) {
+    errors.category = `Category must be one of: ${CATEGORIES.join(', ')}`
+  }
+  if (body.tags !== undefined) {
+    const isText = (tag) => typeof tag === 'string' && tag.trim() !== '' && tag.trim().length <= 20
+    if (!Array.isArray(body.tags) || body.tags.length > MAX_TAGS || !body.tags.every(isText)) {
+      errors.tags = `Use up to ${MAX_TAGS} tags with 20 characters or less each`
+    }
+  }
+  if (body.in_progress !== undefined && typeof body.in_progress !== 'boolean') {
+    errors.in_progress = 'in_progress must be true or false'
+  }
   return errors
 }
 
@@ -46,6 +60,15 @@ function pickTaskFields(body) {
   if (body.priority !== undefined) task.priority = body.priority
   if (body.dueDate !== undefined) task.dueDate = body.dueDate
   if (body.status !== undefined) task.status = body.status
+  if (body.category !== undefined) task.category = body.category
+  // Tags are saved in small letters and without repeats.
+  if (body.tags !== undefined) task.tags = [...new Set(body.tags.map((tag) => tag.trim().toLowerCase()))]
+  if (body.in_progress !== undefined) task.in_progress = body.in_progress
+
+  // Keep the fields in agreement: a started task is Pending, a Done task is not in progress.
+  if (task.in_progress && task.status === undefined) task.status = 'Pending'
+  if (task.status === 'Done') task.in_progress = false
+  if (task.status === 'Pending') task.completed_at = null
   return task
 }
 

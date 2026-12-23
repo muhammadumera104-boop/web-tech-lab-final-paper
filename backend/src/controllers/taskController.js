@@ -33,7 +33,10 @@ export async function getTaskById(req, res, next) {
 // POST /api/items
 export async function createTask(req, res, next) {
   try {
-    const { data, error } = await supabase.from('tasks').insert(req.task).select().single()
+    const task = { ...req.task }
+    if (task.status === 'Done') task.completed_at = new Date().toISOString()
+
+    const { data, error } = await supabase.from('tasks').insert(task).select().single()
     if (error) throw error
 
     res.status(201).json(data)
@@ -53,6 +56,18 @@ export async function updateTask(req, res, next) {
       .maybeSingle()
     if (error) throw error
     if (!data) return res.status(404).json({ message: 'Task not found' })
+
+    // First time Done: remember when. Editing a finished task keeps the old time.
+    if (data.status === 'Done' && !data.completed_at) {
+      const finished = await supabase
+        .from('tasks')
+        .update({ completed_at: new Date().toISOString() })
+        .eq('id', data.id)
+        .select()
+        .single()
+      if (finished.error) throw finished.error
+      return res.status(200).json(finished.data)
+    }
 
     res.status(200).json(data)
   } catch (error) {

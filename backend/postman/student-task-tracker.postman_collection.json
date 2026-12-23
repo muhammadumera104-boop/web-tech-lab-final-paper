@@ -276,6 +276,154 @@
       ]
     },
     {
+      "name": "Finished time is saved",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman test task edited\",\n  \"status\": \"Done\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200))",
+              "pm.test('Response is JSON', () => pm.response.json())",
+              "pm.test('completed_at is set', () => pm.expect(pm.response.json().completed_at).to.be.a('string'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Set category and tags",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"Quiz\",\n  \"tags\": [\n    \"Physics\",\n    \" physics \",\n    \"Lab\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200))",
+              "pm.test('Response is JSON', () => pm.response.json())",
+              "pm.test('Category and tags are saved', () => { const t = pm.response.json(); pm.expect(t.category).to.eql('Quiz'); pm.expect(t.tags).to.eql(['physics', 'lab']) })"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Move to In progress",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"in_progress\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200))",
+              "pm.test('Response is JSON', () => pm.response.json())",
+              "pm.test('Task is Pending again', () => { const t = pm.response.json(); pm.expect(t.in_progress).to.be.true; pm.expect(t.status).to.eql('Pending'); pm.expect(t.completed_at).to.be.null })"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update with a wrong category",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"Party\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400))",
+              "pm.test('Response is JSON', () => pm.response.json())"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update with too many tags",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tags\": [\n    \"a\",\n    \"b\",\n    \"c\",\n    \"d\",\n    \"e\",\n    \"f\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400))",
+              "pm.test('Response is JSON', () => pm.response.json())"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "Delete a task",
       "request": {
         "method": "DELETE",

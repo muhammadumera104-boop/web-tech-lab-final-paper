@@ -1,0 +1,339 @@
+{
+  "info": {
+    "name": "Student Task Tracker API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "taskId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200))",
+              "pm.test('Response is JSON', () => pm.response.json())"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create a task",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman test task\",\n  \"description\": \"Created by the API tests\",\n  \"priority\": \"High\",\n  \"dueDate\": \"2026-12-30\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', () => pm.response.to.have.status(201))",
+              "pm.test('Response is JSON', () => pm.response.json())",
+              "const task = pm.response.json()",
+              "pm.collectionVariables.set('taskId', task.id)",
+              "pm.test('New task is Pending', () => pm.expect(task.status).to.eql('Pending'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get all tasks",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/items"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200))",
+              "pm.test('Response is JSON', () => pm.response.json())",
+              "pm.test('List has the new task', () => pm.expect(pm.response.json().some((t) => t.id === pm.collectionVariables.get('taskId'))).to.be.true)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get one task",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/items/{{taskId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200))",
+              "pm.test('Response is JSON', () => pm.response.json())",
+              "pm.test('Title is correct', () => pm.expect(pm.response.json().title).to.eql('Postman test task'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update a task",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman test task edited\",\n  \"description\": \"Created by the API tests\",\n  \"priority\": \"High\",\n  \"dueDate\": \"2026-12-30\",\n  \"status\": \"Done\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200))",
+              "pm.test('Response is JSON', () => pm.response.json())",
+              "pm.test('Changes are saved', () => { const t = pm.response.json(); pm.expect(t.title).to.eql('Postman test task edited'); pm.expect(t.status).to.eql('Done') })"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create without a title",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"priority\": \"Low\",\n  \"dueDate\": \"2026-12-30\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400))",
+              "pm.test('Response is JSON', () => pm.response.json())",
+              "pm.test('Title error is sent', () => pm.expect(pm.response.json().errors.title).to.be.a('string'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update with a wrong priority",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"priority\": \"Urgent\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400))",
+              "pm.test('Response is JSON', () => pm.response.json())"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update with an impossible date",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items/{{taskId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dueDate\": \"2026-02-31\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', () => pm.response.to.have.status(400))",
+              "pm.test('Response is JSON', () => pm.response.json())"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get a task that does not exist",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/items/999999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404', () => pm.response.to.have.status(404))",
+              "pm.test('Response is JSON', () => pm.response.json())"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update a task that does not exist",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/items/999999999",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Done\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404', () => pm.response.to.have.status(404))",
+              "pm.test('Response is JSON', () => pm.response.json())"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete a task",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/items/{{taskId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200))",
+              "pm.test('Response is JSON', () => pm.response.json())"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get the deleted task",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/items/{{taskId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404', () => pm.response.to.have.status(404))",
+              "pm.test('Response is JSON', () => pm.response.json())"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete a task that does not exist",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/items/999999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404', () => pm.response.to.have.status(404))",
+              "pm.test('Response is JSON', () => pm.response.json())"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

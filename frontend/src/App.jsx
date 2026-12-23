@@ -24,7 +24,7 @@ export default function App() {
   const [busyId, setBusyId] = useState(null) // task whose status is being saved
   const [notification, setNotification] = useState(null)
 
-  const notify = (type, text) => setNotification({ type, text, key: Date.now() })
+  const notify = (type, text) => setNotification({ type, text, id: Date.now() })
   const closeNotification = useCallback(() => setNotification(null), [])
 
   const loadTasks = useCallback(async () => {
@@ -124,7 +124,14 @@ export default function App() {
           onCancel={() => setTaskToDelete(null)}
         />
       )}
-      {notification && <Notification key={notification.key} {...notification} onClose={closeNotification} />}
+      {notification && (
+        <Notification
+          key={notification.id}
+          type={notification.type}
+          text={notification.text}
+          onClose={closeNotification}
+        />
+      )}
     </div>
   )
 }

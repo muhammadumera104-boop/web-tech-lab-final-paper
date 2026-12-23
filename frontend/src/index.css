@@ -40,7 +40,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav-link[aria-current] { background: var(--marker); color: var(--board); font-weight: 600; }
 .sidebar-note { margin-top: auto; padding: 0 12px; font-size: 14px; color: #b4cbc1; }
 .sidebar :focus-visible { outline-color: #fff; }
-.menu-button, .close-menu { display: none; }
+.icon-button.menu-button, .icon-button.close-menu { display: none; }
 
 /* Buttons */
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 16px; border: 1px solid transparent; border-radius: 6px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color 0.15s, border-color 0.15s; }
@@ -140,7 +140,7 @@ textarea { resize: vertical; }
   .header { padding: 16px; }
   .header h1 { font-size: 23px; }
   .content { padding: 8px 16px 88px; }
-  .menu-button, .close-menu { display: inline-grid; }
+  .icon-button.menu-button, .icon-button.close-menu { display: inline-grid; }
   .close-menu { margin-left: auto; color: #fff; }
   .sidebar { position: fixed; z-index: 20; width: 270px; visibility: hidden; transform: translateX(-100%); transition: transform 0.2s, visibility 0.2s; }
   .sidebar-open { visibility: visible; transform: none; }
@@ -155,6 +155,7 @@ textarea { resize: vertical; }
   .stat { padding: 16px; }
   .stat-number { font-size: 34px; }
   .stat-progress { flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 16px; }
+  .stat-progress progress { flex: none; width: 100%; }
   .filters { width: 100%; }
   .filters label { flex: 1; flex-direction: column; align-items: stretch; gap: 4px; }
   .filters select { width: 100%; }
